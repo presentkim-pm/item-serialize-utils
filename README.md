@@ -75,6 +75,7 @@ try{
 | Inventory sync between servers               | `serializeContents()` over your transport   |
 | Duplicate detection, item counting           | `serialize()` as an array key                |
 | Shop / menu GUIs loading the same items      | `enableCache()`                              |
+| Hand-written loot and rewards in config      | `ItemSpec` + `WeightedTable`                 |
 
 -----
 
@@ -263,6 +264,59 @@ enchanted, named sword (10~30 µs without it), and a 36-slot inventory loads abo
 
 -----
 
+## 🎁 Config items and weighted tables
+
+`ItemSpec` reads an item that an admin writes by hand in `config.yml`, and `WeightedTable` picks one of several
+entries by weight. Together they make a loot table in a few lines:
+
+```yaml
+rewards:
+  - { item: cod, weight: 60, count: 1-3 }
+  - { item: diamond_sword, weight: 1, name: "§bFrost blade", lore: ["Cold to the touch"], enchant: { sharpness: 2 } }
+```
+
+```php
+use kim\present\utils\itemserialize\ItemSpec;
+use kim\present\utils\itemserialize\WeightedTable;
+
+$entries = [];
+foreach($this->getConfig()->get("rewards") as $i => $data){
+    try{
+        $entries[] = [ItemSpec::fromConfig($data), (int) ($data["weight"] ?? 1)];
+    }catch(\InvalidArgumentException $e){
+        $this->getLogger()->warning("Reward #$i skipped: " . $e->getMessage());
+    }
+}
+$rewards = WeightedTable::of($entries);
+
+$player->getInventory()->addItem($rewards->pick()->createItem()); // random count within the range
+```
+
+| `ItemSpec` key | Value                                                                  |
+|----------------|------------------------------------------------------------------------|
+| `item`         | Item name as in `/give` (`cod`, `minecraft:salmon`), or a legacy id    |
+| `count`        | A number, `"min-max"` or `{min: 1, max: 3}` (default 1)                |
+| `name`         | Custom name                                                            |
+| `lore`         | A string or a list of lines                                            |
+| `enchant`      | `{name: level}` map, or a list of `"name"` / `"name:level"`            |
+
+A plain string (`reward: diamond`) is an item name with a count of 1. Invalid input throws
+`InvalidArgumentException` with a message meant for the server log.
+
+| Method                                                        | Description                                                |
+|---------------------------------------------------------------|------------------------------------------------------------|
+| `ItemSpec::fromConfig(mixed $data) : ItemSpec`                | Parse a config value                                       |
+| `ItemSpec::of(Item $item, int $min = 1, ?int $max = null)`    | Build one in code                                          |
+| `ItemSpec->createItem() : Item` / `getItem() : Item`          | A new stack with a random count / a copy with count 1      |
+| `WeightedTable::of(iterable<array{T, int}> $entries)`         | Table from `[value, weight]` pairs                         |
+| `WeightedTable::from(iterable<T> $values, Closure $weightOf)` | Table from values and `fn(T): int`                         |
+| `WeightedTable->pick() : T`                                   | A random value, each with a chance of weight / total       |
+| `getValues()`, `getWeight(int $i)`, `getTotalWeight()`, `count()` | Inspect the table                                      |
+
+A weight of 0 keeps the entry but never picks it. A negative weight, or a total of 0, throws `InvalidArgumentException`.
+
+-----
+
 ## 🛠️ Custom formats
 
 Implement two methods and get the whole API (lists, contents, cache, error handling):
@@ -292,6 +346,7 @@ final class GzipItemSerializer implements ItemSerializer{
 
 ```sh
 composer install --ignore-platform-req='ext-*'
+composer analyse # PHPStan level 9 with strict rules
 composer test
 ```
 
