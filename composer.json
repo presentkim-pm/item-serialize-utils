@@ -10,6 +10,9 @@
   },
   "require-dev": {
     "axolotl-pm/pocketmine-mp": "^5.51",
+    "phpstan/phpstan": "^2.1",
+    "phpstan/phpstan-phpunit": "^2.0",
+    "phpstan/phpstan-strict-rules": "^2.0",
     "phpunit/phpunit": "^12.0"
   },
   "autoload": {
@@ -23,7 +26,8 @@
     }
   },
   "scripts": {
-    "test": "phpunit"
+    "test": "phpunit",
+    "analyse": "phpstan analyse --no-progress"
   },
   "config": {
     "sort-packages": true
