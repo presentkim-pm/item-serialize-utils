@@ -194,7 +194,7 @@ trait ItemSerializerTrait{
         }
         try{
             return Item::nbtDeserialize($tag);
-        }catch(NbtException | \InvalidArgumentException $e){ // @phpstan-ignore catch.neverThrown (tag readers throw them without declaring it)
+        }catch(NbtException | \InvalidArgumentException $e){ // @phpstan-ignore catch.neverThrown, catch.neverThrown (tag readers throw both without declaring it)
             throw new SavedDataLoadingException($e->getMessage(), 0, $e);
         }
     }
@@ -286,7 +286,7 @@ trait ItemSerializerTrait{
     private static function decodeTag(string $contents) : Tag{
         try{
             return static::deserializeTag($contents);
-        }catch(NbtException | \InvalidArgumentException $e){ // @phpstan-ignore catch.neverThrown (tag readers throw them without declaring it)
+        }catch(NbtException | \InvalidArgumentException $e){ // @phpstan-ignore catch.neverThrown, catch.neverThrown (tag readers throw both without declaring it)
             throw new SavedDataLoadingException($e->getMessage(), 0, $e);
         }
     }

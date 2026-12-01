@@ -203,7 +203,7 @@ final class OptimizationTest extends TestCase{
             }catch(SavedDataLoadingException){
             }
         }
-        self::assertCount(0, (new \ReflectionProperty(SnbtItemSerializer::class, 'itemCache'))->getValue());
+        self::assertCount(0, self::cacheOf(new \ReflectionProperty(SnbtItemSerializer::class, 'itemCache')));
     }
 
     public function testInvalidCapacityRejected() : void{
