@@ -5,8 +5,6 @@
 ### ✨ Features
 - `ItemSpec`: reads an item written by hand in a config file (`item`, `count`, `name`, `lore`, `enchant`) and creates
   stacks with a random count in its range. Invalid input throws `InvalidArgumentException` with a log-friendly message.
-- `WeightedTable<T>`: picks values at random by weight (`WeightedTable::of([[value, weight], ...])`, `::from()`).
-  Rejects negative weights and an all-zero table.
 
 ### 🔄 Changes
 - PHPStan level 9 with strict rules runs in CI (`composer analyse`).
