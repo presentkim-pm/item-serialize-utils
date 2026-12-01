@@ -17,6 +17,7 @@ use pocketmine\block\VanillaBlocks;
 use pocketmine\data\SavedDataLoadingException;
 use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
+use pocketmine\item\Item;
 use pocketmine\item\VanillaItems;
 use pocketmine\nbt\NBT;
 use pocketmine\nbt\tag\CompoundTag;
@@ -55,7 +56,9 @@ final class OptimizationTest extends TestCase{
             sort($names, SORT_STRING);
             $result = new CompoundTag();
             foreach($names as $name){
-                $result->setTag($name, self::referenceCanonicalize($tag->getTag($name)));
+                $child = $tag->getTag($name);
+                self::assertNotNull($child);
+                $result->setTag($name, self::referenceCanonicalize($child));
             }
             return $result;
         }
@@ -69,8 +72,18 @@ final class OptimizationTest extends TestCase{
         return $tag;
     }
 
+    /** @return array<array-key, Item> */
+    private static function cacheOf(\ReflectionProperty $cache) : array{
+        $value = $cache->getValue();
+        self::assertIsArray($value);
+        self::assertContainsOnlyInstancesOf(Item::class, $value);
+        return $value;
+    }
+
     private static function canonicalize(Tag $tag) : Tag{
-        return (new \ReflectionMethod(BinaryItemSerializer::class, 'canonicalizeTag'))->invoke(null, $tag);
+        $result = (new \ReflectionMethod(BinaryItemSerializer::class, 'canonicalizeTag'))->invoke(null, $tag);
+        self::assertInstanceOf(Tag::class, $result);
+        return $result;
     }
 
     /** @return array<string, array{Tag}> */
@@ -161,24 +174,24 @@ final class OptimizationTest extends TestCase{
         SnbtItemSerializer::deserialize($b);
         SnbtItemSerializer::deserialize($a); // a becomes most recently used
         SnbtItemSerializer::deserialize($c); // evicts b
-        $names = array_map(fn($i) => $i->getVanillaName(), array_values($cache->getValue()));
+        $names = array_map(static fn(Item $i) => $i->getVanillaName(), array_values(self::cacheOf($cache)));
         self::assertSame(["Apple", "Paper"], $names);
 
         SnbtItemSerializer::enableCache(1); // shrinking trims
-        self::assertCount(1, $cache->getValue());
+        self::assertCount(1, self::cacheOf($cache));
         SnbtItemSerializer::clearCache();
-        self::assertCount(0, $cache->getValue());
+        self::assertCount(0, self::cacheOf($cache));
         SnbtItemSerializer::deserialize($a);
         SnbtItemSerializer::disableCache();
-        self::assertCount(0, $cache->getValue());
+        self::assertCount(0, self::cacheOf($cache));
         SnbtItemSerializer::deserialize($a);
-        self::assertCount(0, $cache->getValue(), "disabled cache must not store");
+        self::assertCount(0, self::cacheOf($cache), "disabled cache must not store");
     }
 
     public function testCacheIsPerFormat() : void{
         SnbtItemSerializer::enableCache();
         BinaryItemSerializer::deserialize(BinaryItemSerializer::serialize(VanillaItems::APPLE()));
-        self::assertCount(0, (new \ReflectionProperty(BinaryItemSerializer::class, 'itemCache'))->getValue());
+        self::assertCount(0, self::cacheOf(new \ReflectionProperty(BinaryItemSerializer::class, 'itemCache')));
     }
 
     public function testInvalidInputIsNotCached() : void{

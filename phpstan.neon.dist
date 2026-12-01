@@ -10,3 +10,6 @@ parameters:
 	paths:
 		- src
 		- tests
+	excludePaths:
+		# Test-only stand-ins for the server's native extensions
+		- tests/polyfill

@@ -235,13 +235,17 @@ final class ItemSerializerTest extends TestCase{
     public function testJsonFormat() : void{
         $json = JsonItemSerializer::serialize(self::sword());
         self::assertStringStartsWith('{"Count":1,"Name":"minecraft:diamond_sword","Damage":0,"tag":"', $json);
-        self::assertSame(["Count", "Name", "Damage", "tag"], array_keys(json_decode($json, true, flags: JSON_THROW_ON_ERROR)));
+        $decoded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+        self::assertSame(["Count", "Name", "Damage", "tag"], array_keys($decoded));
 
         // unknown top-level keys survive as SNBT
         $tag = JsonItemSerializer::deserializeList('[{"Count":1,"Name":"minecraft:apple","Damage":0,"Extra":"5b"}]');
         self::assertCount(1, $tag);
 
         $contents = json_decode(JsonItemSerializer::serializeContents([9 => VanillaItems::APPLE()]), true, flags: JSON_THROW_ON_ERROR);
+        self::assertIsArray($contents);
+        self::assertIsArray($contents[0]);
         self::assertSame(9, $contents[0]["Slot"]);
     }
 
