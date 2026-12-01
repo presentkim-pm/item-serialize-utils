@@ -45,7 +45,9 @@ final class WeightedTableTest extends TestCase{
 
     public function testEmptyTableThrows() : void{
         $this->expectException(\InvalidArgumentException::class);
-        WeightedTable::of([]);
+        /** @var list<array{string, int}> $empty */
+        $empty = [];
+        WeightedTable::of($empty);
     }
 
     public function testZeroTotalThrows() : void{
