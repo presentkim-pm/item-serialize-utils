@@ -342,7 +342,7 @@ composer test
 ```
 
 The tests use the real `axolotl-pm/pocketmine-mp` item code without its native extensions:
-`tests/polyfill` provides the few `ext-encoding` / `ext-morton` functions that item (de)serialization needs,
+the `presentkim/pmmp-test-utils` bootstrap provides the `ext-encoding` / `ext-morton` functions that item (de)serialization needs,
 and is skipped when the real extensions are loaded.
 
 -----

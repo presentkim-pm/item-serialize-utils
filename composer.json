@@ -13,7 +13,8 @@
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-phpunit": "^2.0",
     "phpstan/phpstan-strict-rules": "^2.0",
-    "phpunit/phpunit": "^12.0"
+    "phpunit/phpunit": "^12.0",
+    "presentkim/pmmp-test-utils": "^1.0"
   },
   "autoload": {
     "psr-4": {

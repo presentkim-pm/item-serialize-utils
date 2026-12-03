@@ -22,7 +22,7 @@ jobs:
           ini-values: error_reporting=-1, zend.assertions=1
 
       # The server's native extensions (chunkutils2, encoding, morton, ...) are not available on setup-php.
-      # Tests only need the item code path; tests/polyfill stands in for the few functions it touches.
+      # Tests only need the item code path; pmmp-test-utils polyfills stand in for the few functions it touches.
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --ignore-platform-req='ext-*'
 
